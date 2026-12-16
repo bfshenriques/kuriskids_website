@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Os Kuris — A Primeira Aventura</title>
+<meta name="description" content="Os Kuris — A Primeira Aventura. Banda desenhada infantil de Bruno Henriques. Três amigos inesperados. Uma grande aventura. E muita brincadeira!">
+<meta property="og:title" content="Os Kuris — A Primeira Aventura">
+<meta property="og:description" content="Três amigos inesperados. Uma grande aventura. E muita brincadeira!">
+<meta property="og:image" content="images/capa.jpg">
+<link rel="icon" type="image/png" href="images/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:ital,wght@0,500;0,700;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --tinta: #2b1a0e;
+    --mel: #fbbd2e;
+    --ceu: #63c8f0;
+    --mar: #1a7fb5;
+    --folha: #fdf3d8;
+    --legenda: #ffe27a;
+    --pow: #e8412c;
+    --traco: 4px;
+    --display: "Luckiest Guy", "Arial Black", Impact, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Nunito", system-ui, sans-serif;
+    font-weight: 500; font-size: 18px; line-height: 1.55;
+    color: var(--tinta);
+    background-color: var(--folha);
+    background-image: radial-gradient(rgba(43,26,14,.09) 1.2px, transparent 1.4px);
+    background-size: 9px 9px;
+  }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px dashed var(--pow); outline-offset: 4px; }
+
+  .pagina { max-width: 1180px; margin: 0 auto; padding: 20px 16px 0; }
+
+  .vinheta { position: relative; border: var(--traco) solid var(--tinta); background: #fff; overflow: hidden; }
+  .vinheta > .foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+  .legenda {
+    background: var(--legenda); border: 3px solid var(--tinta);
+    padding: 10px 14px; font-weight: 700; font-size: 17px; line-height: 1.4;
+    box-shadow: 4px 4px 0 var(--tinta); margin: 0;
+  }
+
+  .balao {
+    position: relative; margin: 0;
+    background: #fff; border: 3px solid var(--tinta);
+    border-radius: 50% / 46%;
+    padding: 16px 24px;
+    font-weight: 900; font-size: 18px; line-height: 1.25; text-align: center;
+  }
+  .balao::after {
+    content: ""; position: absolute; width: 24px; height: 24px;
+    background: #fff; border-right: 3px solid var(--tinta); border-bottom: 3px solid var(--tinta);
+    bottom: -14px; left: var(--rabo, 30%);
+    transform: skewX(-28deg) rotate(45deg);
+  }
+  .balao.dir::after { transform: skewX(28deg) rotate(45deg); }
+
+  /* ---------- Topo ---------- */
+  .topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+  .topo .marca img { height: 46px; width: auto; }
+  .topo nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .topo nav a { text-decoration: none; font-weight: 900; font-size: 16px; padding: 6px 12px; border: 3px solid transparent; border-radius: 999px; }
+  .topo nav a:hover { border-color: var(--tinta); background: #fff; }
+  @media (max-width: 600px) { .topo nav { display: none; } }
+
+  /* ---------- Abertura ---------- */
+  .abertura { aspect-ratio: 16 / 8; min-height: 480px; background: var(--ceu); }
+  .abertura > .foto { object-position: 50% 62%; }
+  .abertura::before {   /* escurece um pouco o canto do logótipo */
+    content: ""; position: absolute; inset: 0; z-index: 1;
+    background: radial-gradient(ellipse at 18% 22%, rgba(255,255,255,.55), transparent 55%);
+  }
+  .abertura .titulo {
+    position: absolute; z-index: 2; left: 3.5%; top: 5%;
+    width: min(46%, 520px); transform: rotate(-4deg);
+  }
+  .abertura h1 { margin: 0; }
+  .abertura .logo { width: 100%; filter: drop-shadow(6px 8px 0 rgba(43,26,14,.55)); }
+  .abertura .subtitulo {
+    margin: 4px 0 0 4%;
+    font-family: var(--display); font-weight: 400;
+    font-size: clamp(22px, 3.2vw, 38px); color: #fff; letter-spacing: .03em;
+    -webkit-text-stroke: 7px var(--tinta); paint-order: stroke fill;
+    text-shadow: 3px 4px 0 var(--tinta);
+  }
+  .abertura .luki {
+    position: absolute; z-index: 3; right: 3%; bottom: 0;
+    height: 74%; width: auto;
+    filter: drop-shadow(6px 6px 0 rgba(43,26,14,.45));
+  }
+  .abertura .fala {
+    position: absolute; z-index: 4; right: 23%; top: 9%; max-width: 270px;
+    --rabo: 70%;
+  }
+  .abertura .legenda {
+    position: absolute; z-index: 4; left: 3.5%; bottom: 5%; max-width: 330px;
+  }
+  @media (max-width: 760px) {
+    .abertura { aspect-ratio: auto; min-height: 620px; }
+    .abertura .titulo { width: 82%; left: 5%; }
+    .abertura .subtitulo { font-size: 24px; -webkit-text-stroke-width: 6px; }
+    .abertura .luki { height: 38%; right: -4%; }
+    .abertura .fala { right: auto; left: 5%; top: auto; bottom: 37%; max-width: 210px; font-size: 16px; }
+    .abertura .legenda { right: 46%; font-size: 15px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .abertura .fala { animation: pop .5s cubic-bezier(.3,1.6,.5,1) .6s both; }
+    @keyframes pop { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  }
+
+  /* ---------- Tira da história ---------- */
+  .tira { display: grid; grid-template-columns: .85fr 1fr 1.45fr; gap: 14px; margin-top: 14px; }
+  .tira .vinheta { min-height: 330px; display: flex; flex-direction: column; justify-content: space-between; }
+  .tira .legenda { position: relative; z-index: 1; margin: 12px; }
+  .tira .legenda.baixo { margin-top: auto; }
+  .tira .v1 > .foto { object-position: 35% 20%; }
+  .tira .v2 > .foto { object-position: 50% 30%; }
+  .tira .v3 > .foto { object-position: 40% 15%; }
+  @media (max-width: 860px) { .tira { grid-template-columns: 1fr; } .tira .vinheta { min-height: 300px; } }
+
+  /* ---------- Personagens ---------- */
+  .seccao-titulo {
+    font-family: var(--display); font-weight: 400;
+    font-size: clamp(40px, 6vw, 64px); line-height: 1;
+    margin: 72px 0 10px; color: var(--mel);
+    -webkit-text-stroke: 9px var(--tinta); paint-order: stroke fill;
+    text-shadow: 4px 5px 0 var(--tinta); letter-spacing: .02em;
+  }
+  .seccao-intro { margin: 0 0 22px; max-width: 54ch; font-size: 19px; }
+
+  .elenco { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 14px; }
+  .ficha-p { display: flex; flex-direction: column; background: var(--cor); }
+  .ficha-p .palco {
+    position: relative; flex: 1; min-height: 360px;
+    background-image: radial-gradient(rgba(255,255,255,.4) 2px, transparent 2.4px);
+    background-size: 12px 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding: 18px 18px 0;
+  }
+  .ficha-p .palco img { max-height: 300px; width: auto; filter: drop-shadow(5px 5px 0 rgba(43,26,14,.35)); }
+  .ficha-p .balao { align-self: stretch; margin-bottom: 18px; font-size: 17px; }
+  .ficha-p .texto { background: #fff; border-top: var(--traco) solid var(--tinta); padding: 14px 18px 16px; font-size: 16.5px; }
+  .ficha-p h3 {
+    font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1; margin: 0 0 2px; letter-spacing: .02em;
+  }
+  .ficha-p .especie { font-weight: 900; font-size: 15px; color: #7a5a3f; }
+  .ficha-p .texto p { margin: 6px 0 0; }
+
+  .luki  { --cor: #f6b21b; grid-row: span 2; }
+  .luki .palco img { max-height: 520px; }
+  .fuzi  { --cor: #57b45e; }
+  .puki  { --cor: #8fd3f4; }
+  .mauzi { --cor: var(--pow); grid-column: span 2; flex-direction: row; }
+  .mauzi .palco { flex: 1.3; flex-direction: row; align-items: flex-end; justify-content: space-around; gap: 10px; min-height: 330px; }
+  .mauzi .palco img { max-height: 300px; }
+  .mauzi .balao { align-self: center; margin: 0; max-width: 220px; --rabo: 18%; }
+  .mauzi .texto { flex: 1; border-top: 0; border-left: var(--traco) solid var(--tinta); display: flex; flex-direction: column; justify-content: center; }
+  .vilao-tag {
+    position: absolute; left: -44px; top: 22px; z-index: 3;
+    background: var(--tinta); color: var(--mel); font-weight: 900; font-size: 14px; letter-spacing: .04em;
+    padding: 4px 52px; transform: rotate(-35deg);
+  }
+  @media (max-width: 860px) {
+    .elenco { grid-template-columns: 1fr 1fr; }
+    .luki { grid-row: auto; grid-column: span 2; }
+    .luki .palco img { max-height: 380px; }
+  }
+  @media (max-width: 600px) {
+    .elenco { grid-template-columns: 1fr; }
+    .luki, .mauzi { grid-column: auto; }
+    .mauzi { flex-direction: column; }
+    .mauzi .palco { flex-direction: column-reverse; align-items: center; }
+    .mauzi .balao { margin-top: 10px; }
+    .mauzi .texto { border-left: 0; border-top: var(--traco) solid var(--tinta); }
+  }
+
+  /* ---------- O livro ---------- */
+  .livro { margin-top: 72px; display: grid; grid-template-columns: 380px 1fr; background: var(--mar); color: #fff; }
+  .livro .montra {
+    position: relative; border-right: var(--traco) solid var(--tinta);
+    background: var(--mel);
+    background-image: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.38) 0deg 10deg, transparent 10deg 20deg);
+    display: grid; place-items: center; padding: 44px 30px;
+  }
+  .capa {
+    width: 240px; aspect-ratio: 148 / 210; object-fit: cover;
+    border: 3px solid var(--tinta); border-radius: 3px 8px 8px 3px;
+    box-shadow: 12px 14px 0 var(--tinta);
+    transform: rotate(-5deg);
+  }
+  .preco {
+    position: absolute; right: 18px; bottom: 22px; width: 116px; height: 116px;
+    display: grid; place-items: center;
+    background: var(--pow);
+    clip-path: polygon(50% 0, 61% 18%, 82% 8%, 80% 30%, 100% 36%, 85% 52%, 100% 68%, 79% 72%, 82% 94%, 61% 84%, 50% 100%, 39% 84%, 18% 94%, 21% 72%, 0 68%, 15% 52%, 0 36%, 20% 30%, 18% 8%, 39% 18%);
+    font-family: var(--display); font-size: 34px; line-height: 1; color: #fff;
+    transform: rotate(10deg);
+  }
+  .livro .info { padding: 42px 44px; }
+  .livro h2 {
+    font-family: var(--display); font-weight: 400; font-size: clamp(36px, 4.6vw, 54px); line-height: 1.02;
+    margin: 0 0 16px; color: var(--mel);
+    -webkit-text-stroke: 8px var(--tinta); paint-order: stroke fill; text-shadow: 4px 5px 0 var(--tinta);
+  }
+  .livro p { margin: 0 0 16px; max-width: 52ch; font-size: 19px; }
+  .botao {
+    display: inline-block; margin-top: 6px;
+    font-family: var(--display); font-size: 22px; letter-spacing: .03em;
+    padding: 14px 26px 10px; color: var(--tinta); background: var(--mel); text-decoration: none;
+    border: 3px solid var(--tinta); border-radius: 12px; box-shadow: 5px 5px 0 var(--tinta);
+    transition: transform .1s, box-shadow .1s;
+  }
+  .botao:hover { transform: translate(2px, 2px); box-shadow: 3px 3px 0 var(--tinta); }
+  .botao:active { transform: translate(5px, 5px); box-shadow: 0 0 0 var(--tinta); }
+  .dados { margin: 28px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .dados div { background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.35); border-radius: 8px; padding: 8px 12px; font-size: 15px; }
+  .dados dt { font-weight: 900; color: var(--legenda); }
+  .dados dd { margin: 0; }
+  @media (max-width: 820px) {
+    .livro { grid-template-columns: 1fr; }
+    .livro .montra { border-right: 0; border-bottom: var(--traco) solid var(--tinta); }
+    .livro .info { padding: 28px 22px 32px; }
+  }
+
+  /* ---------- Autor ---------- */
+  .autor { margin-top: 72px; padding: 30px 34px; display: grid; grid-template-columns: auto 1fr; gap: 30px; align-items: center; }
+  .autor .assinatura {
+    font-family: var(--display); font-size: 46px; line-height: .95; text-align: center; color: #fff;
+    -webkit-text-stroke: 7px var(--tinta); paint-order: stroke fill; transform: rotate(-6deg);
+    background: var(--legenda); border: 3px solid var(--tinta); padding: 26px 22px 18px;
+    box-shadow: 6px 6px 0 var(--tinta);
+  }
+  .autor h2 { font-family: var(--display); font-weight: 400; font-size: clamp(32px, 4vw, 44px); line-height: 1; margin: 0 0 12px; }
+  .autor p { margin: 0 0 12px; max-width: 62ch; }
+  @media (max-width: 700px) { .autor { grid-template-columns: 1fr; padding: 24px 20px; } .autor .assinatura { justify-self: center; } }
+
+  /* ---------- Continua ---------- */
+  .fim { margin-top: 72px; background: #0f1c3a; color: #f4e6cf; }
+  .fim .teaser { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; padding: 56px 16px; }
+  .fim .teaser .vinheta { aspect-ratio: 4 / 3; border-color: #000; }
+  .fim .teaser .vinheta .foto { object-position: 50% 78%; }
+  .fim .continua { font-family: var(--display); font-size: clamp(44px, 6vw, 72px); color: var(--mel); margin: 0 0 12px; line-height: 1; }
+  .fim .pista { margin: 0 0 8px; font-size: 20px; font-style: italic; font-weight: 700; }
+  .fim .teaser p { max-width: 42ch; }
+  .fim .rodape { border-top: 2px solid rgba(255,255,255,.15); padding: 22px 16px 30px; text-align: center; font-size: 15px; }
+  .fim .rodape a { color: var(--mel); }
+  .fim .nota { margin: 10px auto 0; max-width: 64ch; font-size: 13px; opacity: .7; }
+  @media (max-width: 760px) { .fim .teaser { grid-template-columns: 1fr; gap: 24px; padding: 36px 16px; } }
+</style>
+</head>
+<body>
+
+<div class="pagina">
+
+  <header class="topo">
+    <a class="marca" href="#"><img src="images/logo.png" alt="Os Kuris" width="900" height="420"></a>
+    <nav aria-label="Secções">
+      <a href="#historia">A história</a>
+      <a href="#personagens">Personagens</a>
+      <a href="#livro">O livro</a>
+      <a href="#autor">O autor</a>
+    </nav>
+  </header>
+
+  <!-- ======= Abertura: a ilha de Ryu ======= -->
+  <section class="vinheta abertura" aria-label="Os Kuris — A Primeira Aventura">
+    <img class="foto" src="images/ilha.jpg" alt="A ilha de Ryu vista do mar">
+    <div class="titulo">
+      <h1><img class="logo" src="images/logo.png" alt="Os Kuris"></h1>
+      <p class="subtitulo">A Primeira Aventura</p>
+    </div>
+    <p class="balao fala">Ilha de Ryu, aqui vou eu! Onde é que se arranja mel por aqui?</p>
+    <img class="luki" src="images/luki.png" alt="">
+    <p class="legenda">Três amigos inesperados. Uma grande aventura. E muita brincadeira!</p>
+  </section>
+
+  <!-- ======= A história ======= -->
+  <section class="tira" id="historia" aria-label="A história">
+    <div class="vinheta v1">
+      <img class="foto" src="images/historia-1.jpg" alt="O Luki a chegar de barco à ilha" loading="lazy">
+      <p class="legenda baixo">Luki, um texugo-do-mel tão corajoso quanto doido, chega à ilha de Ryu.</p>
+    </div>
+    <div class="vinheta v2">
+      <img class="foto" src="images/historia-2.jpg" alt="O Mauzi furioso no forte do bando Guni" loading="lazy">
+      <p class="legenda baixo">Mas a ilha está a ser aterrorizada pelo grande Mauzi e pelo bando Guni!</p>
+    </div>
+    <div class="vinheta v3">
+      <img class="foto" src="images/historia-3.jpg" alt="O Fuzi, o Luki e a Puki juntos" loading="lazy">
+      <p class="legenda baixo">Com dois novos amigos, nasce a equipa de heróis mais incrível que Ryu alguma vez viu. Será que vão derrotar o Mauzi?</p>
+    </div>
+  </section>
+
+  <!-- ======= Personagens ======= -->
+  <section id="personagens">
+    <h2 class="seccao-titulo">Conhece os Kuris</h2>
+    <p class="seccao-intro">Um texugo-do-mel, um jacaré e uma panda. Não podiam ser mais diferentes, mas juntos fazem a melhor equipa da ilha.</p>
+
+    <div class="elenco">
+      <article class="vinheta ficha-p luki">
+        <div class="palco">
+          <p class="balao">Ganhei! Anda, ratito, vamos brincar!</p>
+          <img src="images/luki.png" alt="Luki" loading="lazy">
+        </div>
+        <div class="texto">
+          <h3>Luki</h3>
+          <div class="especie">Texugo-do-mel</div>
+          <p>Pequeno, mas sem medo de nada. Adora mel e uma boa brincadeira, mesmo quando a brincadeira é com o bando inteiro do Mauzi.</p>
+        </div>
+      </article>
+
+      <article class="vinheta ficha-p fuzi">
+        <div class="palco">
+          <p class="balao">É meu! Meu! Meeeeeeeu!</p>
+          <img src="images/fuzi.png" alt="Fuzi" loading="lazy">
+        </div>
+        <div class="texto">
+          <h3>Fuzi</h3>
+          <div class="especie">Jacaré da ilha de Opi</div>
+          <p>Forte e teimoso. Persegue o Mauzi há semanas.</p>
+        </div>
+      </article>
+
+      <article class="vinheta ficha-p puki">
+        <div class="palco">
+          <p class="balao">Yupi!</p>
+          <img src="images/puki.png" alt="Puki" loading="lazy">
+        </div>
+        <div class="texto">
+          <h3>Puki</h3>
+          <div class="especie">Panda</div>
+          <p>Cai de árvores, acerta em tudo e adora brincadeira.</p>
+        </div>
+      </article>
+
+      <article class="vinheta ficha-p mauzi">
+        <span class="vilao-tag">VILÃO</span>
+        <div class="palco">
+          <img src="images/mauzi.png" alt="Mauzi" loading="lazy">
+          <p class="balao">CALEM-SEEEEEE!</p>
+        </div>
+        <div class="texto">
+          <h3>Mauzi</h3>
+          <div class="especie">Panda-vermelho</div>
+          <p>Chefe do bando Guni. Esperto, convencido e com muita vontade de comer mousse de chocolate.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ======= O livro ======= -->
+  <section class="vinheta livro" id="livro">
+    <div class="montra">
+      <img class="capa" src="images/capa.jpg" alt="Capa do livro Os Kuris — A Primeira Aventura" loading="lazy">
+      <div class="preco" aria-label="Preço: 11 euros">11€</div>
+    </div>
+    <div class="info">
+      <h2>Leva os Kuris para casa</h2>
+      <p>Banda desenhada a cores, com 44 páginas. No fim há sopa de letras, labirinto e um jogo das 7 diferenças.</p>
+      <p>Chega às livrarias em janeiro de 2027, na Bookmundo e na Fnac. Queres um exemplar autografado? Pede-o já.</p>
+      <a class="botao" href="mailto:geral@kuriskids.eu?subject=Quero%20um%20livro%20dos%20Kuris">Pedir um exemplar</a>
+      <dl class="dados">
+        <div><dt>Autor</dt><dd>Bruno Henriques</dd></div>
+        <div><dt>Formato</dt><dd>A5, capa mole</dd></div>
+        <div><dt>Edição</dt><dd>Kuris Kids, 2027</dd></div>
+        <div><dt>ISBN</dt><dd>978-94-039-9478-9</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ======= Autor ======= -->
+  <section class="vinheta autor" id="autor">
+    <div class="assinatura" aria-hidden="true">Bruno<br>Henriques</div>
+    <div>
+      <h2>Quem inventou os Kuris</h2>
+      <p>Bruno Henriques, natural do Norte de Portugal, começa a sua viagem pelo mundo da escrita com Os Kuris.</p>
+      <p>Casado e com dois filhos, tem na família a principal inspiração para este mundo de fantasia: foram eles que emprestaram as suas personalidades a algumas das personagens e acompanharam de perto a criação destas aventuras.</p>
+    </div>
+  </section>
+
+</div>
+
+<footer class="fim">
+  <div class="teaser">
+    <div class="vinheta">
+      <img class="foto" src="images/continua.jpg" alt="O Mauzi, num navio, com um mapa da ilha" loading="lazy">
+    </div>
+    <div>
+      <p class="continua">Continua...</p>
+      <p class="pista">Entretanto, longe dali...</p>
+      <p>O Mauzi fugiu, mas não desistiu. Foi buscar reforços e já tem um mapa na mão. A próxima aventura dos Kuris está a caminho.</p>
+    </div>
+  </div>
+  <div class="rodape">
+    <div>Kuris Kids &nbsp;|&nbsp; <a href="mailto:geral@kuriskids.eu">geral@kuriskids.eu</a></div>
+    <div>© 2026 Bruno Henriques. Todos os direitos reservados.</div>
+    <p class="nota">Ilustrações geradas por IA seguindo as indicações e ideias do autor. A história, as personagens e os textos são da autoria de Bruno Henriques.</p>
+  </div>
+</footer>
+
+</body>
+</html>
