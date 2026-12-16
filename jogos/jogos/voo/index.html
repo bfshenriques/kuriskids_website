@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Voo dos Kuris</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+
+
+<style>
+/* Layout: canvas em ecrã inteiro com o céu e os rochedos de Ryu; interface de BD por cima (papel creme, pergaminho, traço grosso). Visual único (não muda com o tema). */
+:root{
+  --ink:#24202b; --paper:#fbf6ea; --parch:#ecd3a0; --gold:#f2b632; --red:#d62828; --guni:#8a2323;
+  --f-logo:"Lilita One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;
+  --f-sfx:"Bangers","Impact","Arial Black",sans-serif;
+  --f-body:"Nunito","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{margin:0;background:#7cc3ee;color:var(--ink);font-family:var(--f-body);overflow:hidden;-webkit-user-select:none;user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+.panel{background:var(--paper);border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink)}
+#hud{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+.score{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 6px;font-family:var(--f-logo);font-size:28px;font-variant-numeric:tabular-nums}
+.score img{width:34px;height:34px}
+.best{padding:4px 10px;font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.06em;display:flex;flex-direction:column;font-variant-numeric:tabular-nums}
+.best b{font-family:var(--f-logo);font-weight:400;font-size:20px;letter-spacing:0;text-transform:none}
+#tap{position:fixed;left:50%;top:62%;transform:translateX(-50%);font-family:var(--f-sfx);font-size:clamp(26px,7vw,40px);letter-spacing:.04em;color:var(--paper);-webkit-text-stroke:2px var(--ink);text-shadow:3px 3px 0 var(--ink);pointer-events:none;animation:bob 1s ease-in-out infinite alternate;white-space:nowrap}
+@keyframes bob{to{transform:translateX(-50%) translateY(-8px)}}
+#bubble{position:fixed;z-index:5;transform:translate(-50%,-100%);background:#fff;border:3px solid var(--ink);border-radius:18px;padding:6px 12px;font-weight:900;font-size:14px;line-height:1.25;max-width:220px;text-align:center;pointer-events:none}
+#bubble::after{content:"";position:absolute;left:50%;bottom:-15px;margin-left:-8px;border:8px solid transparent;border-top:11px solid var(--ink)}
+#bubble b{display:block;font-family:var(--f-logo);font-weight:400;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--guni)}
+.overlay{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(20,40,70,.35);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px;box-sizing:border-box}
+.dlg{max-width:480px;width:100%;max-height:100%;overflow:auto;box-sizing:border-box;padding:20px;display:flex;flex-direction:column;gap:12px;background:radial-gradient(ellipse at 30% 10%,rgba(255,255,255,.45),transparent 55%),var(--parch)}
+.dlg h1{margin:0;font-family:var(--f-logo);font-weight:400;font-size:clamp(32px,9vw,46px);line-height:.95;text-wrap:balance}
+.dlg h1 span{color:var(--guni)}
+.dlg p{margin:0;font-size:15px;line-height:1.45;font-weight:700}
+.cap{font-family:var(--f-logo);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a4e2a}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.who{position:relative;padding:0;border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;overflow:hidden;aspect-ratio:3/4;background:radial-gradient(circle at 50% 40%,#fffaf0,var(--acc));font-family:var(--f-logo);color:var(--ink)}
+.who img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.who span{position:absolute;left:6%;right:6%;bottom:6%;background:var(--paper);border:2.5px solid var(--ink);border-radius:5px;font-size:16px;line-height:1.4}
+.who[aria-pressed="true"]{outline:4px solid var(--gold);outline-offset:2px;transform:translateY(-3px)}
+.who:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{font-family:var(--f-logo);font-size:22px;letter-spacing:.03em;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink);padding:8px 22px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:var(--paper);font-size:18px}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.stats{display:flex;gap:20px;font-variant-numeric:tabular-nums}
+.stats div{display:flex;flex-direction:column}
+.stats strong{font-family:var(--f-logo);font-weight:400;font-size:30px}
+.stats span{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em}
+.keys{font-size:13px;font-weight:800;opacity:.85}
+@media (prefers-reduced-motion:reduce){#tap{animation:none}}
+
+/* Kuris 2.0: madeira, pergaminho e controlos de jogo */
+:root{--ink:#442710;--paper:#ffe6ad;--parch:#f4d69a;--gold:#f8b735;--guni:#9a3d20;--f-logo:system-ui,sans-serif;--f-body:system-ui,sans-serif;--f-sfx:system-ui,sans-serif}
+.panel{background:linear-gradient(145deg,#fff1c9,#e9bd76);border:4px solid #7c461f;border-radius:19px;box-shadow:inset 0 3px 0 #fff5d2,0 6px 0 #4a2b19,0 10px 18px #24130777}
+#hud{z-index:3;align-items:center;right:76px}
+.score{font-size:23px;min-height:42px}.best{font-size:10px}.best b{font-size:19px}
+.dlg{background:radial-gradient(ellipse at 30% 5%,#fff6d7,#e8b977);border:8px solid #75421e;border-radius:27px;box-shadow:inset 0 0 0 4px #b47737,0 16px 45px #1c120eaa;padding:22px;gap:14px}
+.dlg h1{color:#62341a;text-shadow:2px 3px #f7d78f;font-weight:1000;line-height:1.1}.dlg p{color:#58351d}.cap{font-weight:1000;color:#92501e}
+.btn{background:linear-gradient(#a5f06c,#3dbb23 65%,#16871c);color:white;border:4px solid #30631c;border-radius:18px;box-shadow:inset 0 3px #d5ffad,0 6px #154e14;text-shadow:1px 2px #225b20;font-weight:1000}
+.btn.alt{background:linear-gradient(#ffeac3,#dfa55b);color:#59341c;border-color:#8a4c21;box-shadow:inset 0 3px #fff7df,0 5px #673619;text-shadow:none}
+.who{border:4px solid #9b602e;border-radius:15px;box-shadow:inset 0 2px #ffeac4,0 5px #63381c;background:linear-gradient(#fff3d0,#e7b66b)}
+.who img{object-fit:contain;object-position:center center;inset:4%;width:92%;height:83%}
+.who span{background:#ffe6ad;border:2px solid #90501c;border-radius:9px;font-weight:1000}
+.who[aria-pressed="true"]{outline:4px solid #59c929;box-shadow:0 0 0 7px #ffdf66,0 7px #4d3c1d;transform:translateY(-4px)}
+#pauseBtn{position:fixed;z-index:4;right:max(12px,env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));width:53px;height:53px;border-radius:50%;border:4px solid #7d471f;background:linear-gradient(#ffe6a0,#cc8c3f);box-shadow:inset 0 3px #fff7cf,0 5px #613715;color:#543015;font-size:24px;font-weight:1000;cursor:pointer}
+#pauseBtn[hidden]{display:none!important}
+#tap{font-size:clamp(22px,6vw,36px);color:#fff3c9}
+.overlay{background:rgba(24,37,44,.67);backdrop-filter:blur(3px)}
+#tip{position:fixed;z-index:3;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#ffe8ae;border:3px solid #80461c;border-radius:18px;padding:8px 16px;font-size:12px;font-weight:900;color:#633b1e;pointer-events:none;white-space:nowrap}
+@media(max-width:390px){.dlg{padding:15px}.score{font-size:20px}.who span{font-size:13px}.pick{gap:7px}#tip{font-size:10px}}
+</style>
+<script src="../../js/kuris-ponte.js" data-jogo="voo"></script></head>
+<body>
+
+
+<canvas id="cv"></canvas>
+<div id="hud">
+  <div class="score panel"><img id="potIcon" alt="Potes"><span id="sScore">0</span></div>
+  <div class="best panel">Recorde<b id="sBest">0</b></div>
+</div>
+<button id="pauseBtn" type="button" hidden aria-label="Pausar jogo">Ⅱ</button>
+<div id="tip" hidden>👆 TOCA PARA SUBIR · EVITA OS ROCHEDOS</div>
+<div id="tap" hidden>Toca para subir!</div>
+<div id="bubble" hidden></div>
+
+<div class="overlay" id="startDlg">
+  <div class="dlg panel">
+    <div class="cap">Os Kuris · voo de asa-delta</div>
+    <h1>Voo dos <span>Kuris</span></h1>
+    <p>Salta do penhasco e plana pela ilha de Ryu. Toca no ecrã para subir, apanha os potes de mel e não batas nos rochedos nem caias ao mar.</p>
+    <div class="pick" id="pick"></div>
+    <div class="row"><button class="btn" id="goBtn" type="button">Voar!</button><span class="keys">Teclado: Espaço ou ↑</span></div>
+  </div>
+</div>
+
+<div class="overlay" id="pauseDlg" hidden><div class="dlg panel"><div class="cap">Uma pausa na aventura</div><h1>Voo em pausa</h1><p>O teu Kuri está a descansar as asas!</p><div class="row"><button class="btn" id="resumeBtn" type="button">Continuar</button><button class="btn alt" id="restartBtn" type="button">Recomeçar</button><button class="btn alt" id="menuBtn" type="button">Escolher herói</button></div><div class="row"><button class="btn alt" id="soundBtn" type="button">🔊 Som ligado</button></div></div></div>
+<div class="overlay" id="endDlg" hidden>
+  <div class="dlg panel">
+    <div class="cap" id="endCap">Fim do voo</div>
+    <h1 id="endTitle">Splash!</h1>
+    <div class="stats">
+      <div><strong id="ePots">0</strong><span>potes de mel</span></div>
+      <div><strong id="eDist">0</strong><span>rochedos</span></div>
+      <div><strong id="eBest">0</strong><span>recorde</span></div>
+    </div>
+    <p id="endLine"></p>
+    <div class="row"><button class="btn" id="againBtn" type="button">Voar outra vez</button><button class="btn alt" id="swapBtn" type="button">Trocar herói</button></div>
+  </div>
+</div>
+
+<script src="jogo.js"></script>
+
+</body>
+</html>

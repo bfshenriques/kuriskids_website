@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}
+.lv.is-selected,.lv[aria-pressed="true"]{background:linear-gradient(#d7ff92,#5cb82d)!important;border:4px solid #215f20!important;color:#173e13!important;box-shadow:inset 0 2px #f4ffd7,0 5px 0 #245b20,0 0 0 3px #ffe08b,0 9px 17px #0007!important;transform:translateY(-3px)}
+.lv.is-selected::after{content:"✓ ATIVO";display:block;font:900 11px system-ui;color:#205522}
+
+/* 2.3: os copos aparecem antes de iniciar a primeira ronda */
+#table .top{z-index:0}#table #cups{position:absolute;inset:0;z-index:3;pointer-events:none}#table .slot{z-index:4;pointer-events:auto}#table .cup{min-width:40px;min-height:55px}#table .cup svg{visibility:visible;opacity:1}#table #hero{z-index:2}
+.host img{object-fit:contain;object-position:center bottom;overflow:visible}
+/* 2.4: copos pré-visíveis, incluindo fallback antes do JavaScript */
+#table #cups{position:absolute;inset:0;z-index:20;pointer-events:none}
+#table #cups .slot{position:absolute;bottom:43px;z-index:21;pointer-events:auto;width:var(--cw,75px)}
+#table #cups .cup{display:block;width:100%;min-height:75px;opacity:1;visibility:visible}
+#table #cups .cup svg{display:block;width:100%;height:auto;opacity:1;visibility:visible}
+#table .top{z-index:1}
+.host img{object-fit:contain!important;object-position:center bottom!important}
+#helpOverlay:not([hidden]){position:fixed;inset:0;z-index:999;background:#140c08b8;display:grid;place-items:center;padding:20px}#helpOverlay[hidden]{display:none}.helpCard{max-width:390px;background:#ffe3a5;border:8px solid #74401d;border-radius:22px;padding:24px;color:#3a2115;text-align:center;box-shadow:0 12px 0 #3c210e}.helpCard button{background:#65c83e;color:#183b12;font-weight:900;border:4px solid #34651c;border-radius:15px;padding:14px 28px;font-size:18px}#table #cups .slot{transform:translateX(var(--x,0px))}#table #cups .slot .cup{padding:0;border:0;background:none;box-shadow:none}#table #cups .slot .cup svg{height:110px} </style>
+<title>Os Copos do Mauzi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../../fontes/fontes.css">
+<style>
+/* Layout: ilha em fundo; mesa de madeira ao centro com as canecas; Mauzi a baralhar no topo; marcador em fichas de papel. Visual único (não muda com o tema). */
+:root{
+  --ink:#24202b; --paper:#fbf6ea; --parch:#ecd3a0; --gold:#f2b632; --red:#d62828; --guni:#8a2323; --wood:#9a6233; --ok:#3f9a3c;
+  --f-logo:"Lilita One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;
+  --f-sfx:"Bangers","Impact","Arial Black",sans-serif;
+  --f-body:"Nunito","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{margin:0;background:#2b7fc4 url("../../imagens/fundo-ilhas.webp") center/cover no-repeat fixed;color:var(--ink);font-family:var(--f-body);-webkit-user-select:none;user-select:none;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,40,80,.2),transparent 40%,rgba(10,30,60,.35))}
+.app{position:relative;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:12px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-block:12px 20px}
+.panel{background:var(--paper);border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink)}
+h1{margin:0;font-family:var(--f-logo);font-weight:400;font-size:clamp(30px,8vw,52px);line-height:.95;color:var(--gold);-webkit-text-stroke:clamp(2px,.6vw,4px) var(--ink);paint-order:stroke fill;text-shadow:4px 4px 0 var(--ink);transform:rotate(-2deg);text-align:center}
+h1 span{color:var(--paper)}
+.levels{display:flex;gap:6px}
+.lv{font-family:var(--f-logo);font-size:16px;padding:6px 14px;cursor:pointer;color:var(--ink)}
+.lv[aria-pressed="true"]{background:var(--gold)}
+.lv:disabled{opacity:.6;cursor:default}
+.lv:active,.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;max-width:640px}
+.stat{padding:5px 8px;display:flex;flex-direction:column;font-variant-numeric:tabular-nums;min-width:0}
+.stat small{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat b{font-family:var(--f-logo);font-weight:400;font-size:24px;line-height:1.05}
+.stat.hot b{color:var(--red)}
+.host{display:flex;align-items:center;gap:10px;width:100%;max-width:640px;min-height:76px}
+.host img{width:66px;height:88px;object-fit:cover;object-position:50% 0;flex:none;border:3px solid var(--ink);border-radius:9px;background:radial-gradient(circle at 50% 40%,#fffaf0,#e88a8f);box-shadow:3px 3px 0 var(--ink)}
+.say{position:relative;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px 12px;font-weight:900;font-size:15px;line-height:1.3;flex:1;min-width:0}
+.say::before{content:"";position:absolute;left:-14px;top:50%;margin-top:-8px;border:8px solid transparent;border-right:11px solid var(--ink)}
+.say b{font-family:var(--f-logo);font-weight:400;color:var(--guni);letter-spacing:.04em}
+#table{position:relative;width:100%;max-width:760px;height:300px;margin-top:4px}
+.top{position:absolute;left:0;right:0;bottom:0;height:120px;border:3px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink);background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 118px,rgba(60,30,10,.35) 118px 121px),linear-gradient(180deg,#c48a52,#9a6233 60%,#7a4a24)}
+.top::before{content:"";position:absolute;inset:8px 10px auto;height:3px;border-radius:2px;background:rgba(255,230,190,.35)}
+.slot{position:absolute;left:0;bottom:56px;transform:translateX(var(--x));will-change:transform}
+.cup{position:relative;width:var(--cw);cursor:pointer;border:0;padding:0;background:none;display:block}
+.cup:disabled{cursor:default}
+.cup svg{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 0 rgba(36,32,43,.25))}
+.cup .lift{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.cup.up .lift{transform:translateY(-78%) rotate(-8deg)}
+.cup:not(:disabled):hover .lift{transform:translateY(-5%)}
+.cup.pick .lift{animation:none}
+.shadow{position:absolute;left:8%;right:8%;bottom:-8px;height:14px;border-radius:50%;background:rgba(36,32,43,.3)}
+#hero{position:absolute;left:0;bottom:58px;width:var(--hw);transform:translateX(var(--x));pointer-events:none;transition:opacity .2s}
+#hero img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 0;display:block;filter:drop-shadow(3px 3px 0 rgba(36,32,43,.6))}
+#hero.ghost{opacity:0}
+#mark{position:absolute;left:50%;top:6px;transform:translateX(-50%) rotate(-4deg);font-family:var(--f-sfx);font-size:clamp(34px,10vw,64px);letter-spacing:.03em;-webkit-text-stroke:3px var(--ink);text-shadow:4px 4px 0 var(--ink);pointer-events:none;white-space:nowrap;z-index:5}
+.go{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.btn{font-family:var(--f-logo);font-size:22px;letter-spacing:.03em;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink);padding:8px 22px;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:default}
+.note{font-size:12px;font-weight:800;color:var(--paper);text-shadow:1px 1px 0 var(--ink);text-align:center;max-width:520px}
+@media (max-width:520px){#table{height:250px}.top{height:100px}.slot{bottom:46px}#hero{bottom:48px}.stat b{font-size:20px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.cup .lift{transition:none}}
+
+/* Kuris 2.0: visual unificado com a Memória */
+body{background:#243d37 url("imagens/fundo-mesa.webp") center/cover no-repeat fixed;}
+body::before{background:linear-gradient(180deg,rgba(15,35,24,.38),rgba(25,19,9,.05) 45%,rgba(22,13,8,.4))}
+.app{gap:11px;padding-top:max(12px,env(safe-area-inset-top));max-width:980px;margin:auto}
+h1{background:linear-gradient(180deg,#965d2f,#62391d);padding:12px 28px 16px;border:5px solid #392313;border-radius:19px;box-shadow:inset 0 3px #dca16a,0 8px 0 #392313,0 13px 20px #0005;font-size:clamp(27px,6vw,45px)}
+.toolbar{display:flex;align-items:center;gap:9px;justify-content:center}.tag{font-weight:1000;font-size:12px;color:#ffe5a1;text-shadow:1px 2px #42250e;letter-spacing:.07em}.roundBtn{border:3px solid #492a13;background:linear-gradient(#fce2a2,#c18b48);border-radius:50%;width:44px;height:44px;font-size:20px;box-shadow:0 4px 0 #44230d;cursor:pointer}
+.panel{border:3px solid #603918;background:linear-gradient(140deg,#fff0c4,#e6bf7b);box-shadow:inset 0 2px #fff5d5,0 5px 0 #4b2a16,0 8px 13px #1c0e0755}
+.levels{width:100%;max-width:650px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.lv{position:relative;border-radius:14px;font-size:clamp(14px,3.8vw,19px);min-height:53px;padding:8px 4px;transition:transform .15s,filter .15s}
+.lv[aria-pressed="true"]{background:linear-gradient(#c3f681,#56ae35);border-color:#2c6424;box-shadow:inset 0 2px #eaffd3,0 5px 0 #245b20,0 0 0 3px #ffe08b,0 9px 17px #0007;transform:translateY(-3px)}
+.lv[aria-pressed="true"]::after{content:"✓ ATIVO";display:block;font:900 10px system-ui;color:#205522;letter-spacing:.07em}
+.lv:not([aria-pressed="true"]){filter:saturate(.78)}
+.stats{max-width:650px;gap:7px}.stat{border-radius:13px;align-items:center;padding:8px 4px}.stat small{font-size:clamp(9px,2.1vw,11px);text-align:center}.stat b{font-size:clamp(21px,5vw,30px);color:#513019}.stat.hot{background:linear-gradient(#fff1ba,#edba52)}
+.host{max-width:700px;min-height:126px;align-items:end;gap:0}.host img{width:clamp(94px,23vw,156px);height:clamp(110px,28vw,173px);object-fit:contain;object-position:bottom;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(2px 5px 1px #1a100e);transform-origin:bottom;animation:mauziBreathe 2.6s ease-in-out infinite}
+.host.celebrate img{animation:mauziJump .65s ease 2}.host.taunt img{animation:mauziLaugh .35s ease 3}
+.say{background:linear-gradient(#fff5d7,#ebc68b);border:4px solid #623b1e;border-radius:18px 18px 18px 5px;box-shadow:0 5px 0 #402411,0 8px 18px #0005;margin-bottom:20px;min-height:55px;font-size:clamp(13px,3vw,17px)}.say::before{border-right-color:#623b1e}.say b{color:#8b3421}
+#table{margin-top:0;max-width:760px;height:clamp(230px,39vw,310px)}.top{border:5px solid #432611;background:repeating-linear-gradient(90deg,transparent 0 91px,#4a271855 92px 95px),linear-gradient(#d69c58,#995726 63%,#663718);box-shadow:inset 0 6px #f1c17c,0 9px 0 #321a0c,0 15px 23px #0008}
+.cup svg{filter:drop-shadow(0 7px 2px #1b0e0788)}.cup:not(:disabled):focus-visible{outline:4px solid #ffe27d;border-radius:15px}.cup:not(:disabled):active .lift{transform:translateY(-8%)}
+.roundStatus{background:#f7dfaa;border:3px solid #613a20;border-radius:14px;box-shadow:0 4px 0 #3f2515;padding:8px 15px;text-align:center;font-weight:900;color:#59351a;font-size:clamp(12px,2.8vw,16px);max-width:90%}
+.btn{background:linear-gradient(#c3f785,#3f9e30);border:4px solid #305d1f;border-radius:22px;color:white;text-shadow:1px 2px #2c631b;box-shadow:inset 0 2px #e5ffc4,0 6px 0 #24551c,0 9px 16px #0005;padding:12px 24px;font-size:clamp(18px,4vw,24px)}.btn:disabled{filter:grayscale(.65);opacity:.75}.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #24551c}
+.reward{color:#ffe9a2;font-weight:1000;text-align:center;text-shadow:1px 2px #3c210b}.reward.earned{color:#ffdc40;animation:glow .5s ease 3}.note{margin:0 0 8px}
+.overlay{position:fixed;inset:0;background:#1d130bc9;display:grid;place-items:center;padding:20px;z-index:100}.modal{box-sizing:border-box;width:min(440px,100%);background:linear-gradient(145deg,#fff0c8,#e4bb7b);border:10px ridge #8e562b;border-radius:24px;box-shadow:0 16px 0 #36200e,0 25px 55px #000a;padding:20px;color:#402716;text-align:center}.modal h2{font-size:32px;margin:0 0 16px;color:#7a401b}.modal p{text-align:left;font-weight:800;line-height:1.4}
+@keyframes mauziBreathe{50%{transform:translateY(-3px) rotate(-1deg)}}@keyframes mauziJump{50%{transform:translateY(-17px) rotate(5deg)}}@keyframes mauziLaugh{50%{transform:rotate(5deg)}}@keyframes glow{50%{transform:scale(1.07);filter:brightness(1.4)}}
+@media(max-width:520px){.app{gap:9px}.host{min-height:95px}.host img{width:98px;height:115px}.say{margin-bottom:8px;padding:7px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.stat{padding:7px 2px}.stat small{white-space:normal;line-height:1.05;min-height:22px}.stat b{font-size:22px}.lv{min-height:48px}#table{height:235px}.top{height:95px}.slot{bottom:46px}#hero{bottom:48px}}
+@media(prefers-reduced-motion:reduce){.host img,.host.celebrate img,.host.taunt img,.reward.earned{animation:none}}
+
+.lv.is-selected,.lv[aria-pressed="true"]{background:linear-gradient(#d7ff92,#5cb82d)!important;border:4px solid #215f20!important;color:#173e13!important;box-shadow:inset 0 2px #f4ffd7,0 5px 0 #245b20,0 0 0 3px #ffe08b,0 9px 17px #0007!important;transform:translateY(-3px)}
+.lv.is-selected::after{content:"✓ ATIVO";display:block;font:900 11px system-ui;color:#205522}
+
+/* 2.3: os copos aparecem antes de iniciar a primeira ronda */
+#table .top{z-index:0}#table #cups{position:absolute;inset:0;z-index:3;pointer-events:none}#table .slot{z-index:4;pointer-events:auto}#table .cup{min-width:40px;min-height:55px}#table .cup svg{visibility:visible;opacity:1}#table #hero{z-index:2}
+.host img{object-fit:contain;object-position:center bottom;overflow:visible}
+</style>
+<script src="../../js/kuris-ponte.js" data-jogo="copos"></script></head>
+<body>
+
+
+<div class="app">
+  <h1>Os Copos do <span>Mauzi</span></h1>
+  <div class="toolbar"><span class="tag">✦ DESAFIO DO MAUZI ✦</span><button id="soundBtn" class="roundBtn" type="button" aria-label="Desligar som">🔊</button><button id="helpBtn" class="roundBtn" type="button" aria-label="Como jogar">?</button></div><div class="levels" role="group" aria-label="Dificuldade">
+    <button class="lv panel" data-n="3" type="button" aria-pressed="false">3 copos</button>
+    <button class="lv panel is-selected" data-n="4" type="button" aria-pressed="true">4 copos</button>
+    <button class="lv panel" data-n="5" type="button" aria-pressed="false">5 copos</button>
+  </div>
+  <div class="stats">
+    <div class="stat panel hot"><small>Seguidas</small><b id="sStreak">0</b></div>
+    <div class="stat panel"><small>Melhor seguidas</small><b id="sBest">0</b></div>
+    <div class="stat panel"><small>Acertos na sessão</small><b id="sTotal">0</b></div>
+    <div class="stat panel"><small>Tentativas</small><b id="sTries">0</b></div>
+  </div>
+  <div class="host"><img id="mauziImg" alt="Mauzi — personagem oficial" src="imagens/mauzi-anfitriao.webp"><div class="say" id="say"><b>MAUZI</b><br>Escondo um dos teus amigos debaixo de um copo. Aposto que não o encontras!</div></div>
+  <div id="table">
+    <div class="top"></div>
+    <div id="hero" class="ghost"><img id="heroImg" alt=""></div>
+    <div id="cups"></div>
+    <div id="mark" hidden></div>
+  </div>
+  <div class="roundStatus" id="roundStatus" aria-live="polite">Nível Normal (4 copos) selecionado. Começa o desafio!</div><div class="go"><button class="btn" id="goBtn" type="button">Esconder e baralhar</button></div>
+  <div class="reward" id="reward" aria-live="polite">⭐ 3 acertos seguidos = estrela especial!</div><p class="note">Quanto mais acertos seguidos, mais depressa o Mauzi baralha.</p>
+</div>
+
+<script src="jogo.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+
+<html lang="pt">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Baliza dos Kuris</title>
+<meta content="cover" name="claude:viewport-fit-sides"/>
+<style>
+/* Layout: ilha em fundo; campo vertical ao centro (herói em baixo, vilão em cima); placar de papel no topo. Visual único (não muda com o tema). */
+:root{
+  --ink:#24202b; --paper:#fbf6ea; --parch:#ecd3a0; --gold:#f2b632; --red:#d62828; --guni:#8a2323;
+  --f-logo:"Lilita One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;
+  --f-sfx:"Bangers","Impact","Arial Black",sans-serif;
+  --f-body:"Nunito","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{margin:0;background:#2b7fc4 url("../../imagens/fundo-ilhas.webp") center/cover no-repeat fixed;color:var(--ink);font-family:var(--f-body);overflow:hidden;-webkit-user-select:none;user-select:none}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:rgba(10,30,60,.25)}
+.app{position:relative;height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));padding-block:8px}
+.panel{background:var(--paper);border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink)}
+.board{display:flex;align-items:center;gap:10px;padding:4px 10px;font-variant-numeric:tabular-nums}
+.side{display:flex;align-items:center;gap:6px;font-family:var(--f-logo);font-size:15px}
+.side img{width:38px;height:38px;object-fit:cover;object-position:50% 0;border:2.5px solid var(--ink);border-radius:8px;background:var(--acc)}
+.score{font-family:var(--f-sfx);font-size:34px;letter-spacing:.04em;line-height:1;min-width:76px;text-align:center}
+.score span{color:var(--red)}
+.mini{font-family:var(--f-logo);font-size:13px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+.mini:active,.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+#wrap{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+#cv{display:block;touch-action:none;border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);cursor:none}
+#banner{position:fixed;z-index:4;left:50%;top:45%;transform:translate(-50%,-50%) rotate(-5deg);font-family:var(--f-sfx);font-size:clamp(48px,15vw,110px);color:var(--gold);-webkit-text-stroke:3px var(--ink);text-shadow:6px 6px 0 var(--ink);pointer-events:none;letter-spacing:.03em;white-space:nowrap}
+#bubble{position:fixed;z-index:5;transform:translate(-50%,0);background:#fff;border:3px solid var(--ink);border-radius:18px;padding:6px 12px;font-weight:900;font-size:14px;line-height:1.25;max-width:230px;text-align:center;pointer-events:none}
+#bubble b{display:block;font-family:var(--f-logo);font-weight:400;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--guni)}
+.overlay{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(20,40,70,.4);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px;box-sizing:border-box}
+.dlg{max-width:520px;width:100%;max-height:100%;overflow:auto;box-sizing:border-box;padding:18px;display:flex;flex-direction:column;gap:11px;background:radial-gradient(ellipse at 30% 10%,rgba(255,255,255,.45),transparent 55%),var(--parch)}
+.dlg h1{margin:0;font-family:var(--f-logo);font-weight:400;font-size:clamp(30px,8.5vw,44px);line-height:.95;text-wrap:balance}
+.dlg h1 span{color:var(--guni)}
+.dlg p{margin:0;font-size:14px;line-height:1.45;font-weight:700}
+.cap{font-family:var(--f-logo);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a4e2a}
+.pick{display:grid;gap:8px}
+.pick.h{grid-template-columns:repeat(5,1fr)}
+.pick.v{grid-template-columns:repeat(5,1fr)}
+.who{position:relative;padding:0;border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;overflow:hidden;aspect-ratio:3/4;background:radial-gradient(circle at 50% 40%,#fffaf0,var(--acc));font-family:var(--f-logo);color:var(--ink)}
+.who img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.who span{position:absolute;left:5%;right:5%;bottom:5%;background:var(--paper);border:2px solid var(--ink);border-radius:5px;font-size:clamp(11px,3vw,15px);line-height:1.4;white-space:nowrap;overflow:hidden}
+.who[aria-pressed="true"]{outline:4px solid var(--gold);outline-offset:2px}
+.vinfo{font-size:13px;font-weight:800;min-height:18px}
+.vinfo b{font-family:var(--f-logo);font-weight:400;color:var(--guni)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{font-family:var(--f-logo);font-size:22px;letter-spacing:.03em;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink);padding:8px 22px;cursor:pointer}
+.btn.alt{background:var(--paper);font-size:18px}
+.hero{display:flex;gap:14px;align-items:center}
+.hero img{width:92px;height:122px;flex:none;object-fit:cover;object-position:50% 0;border:3px solid var(--ink);border-radius:9px;background:radial-gradient(circle at 50% 40%,#fffaf0,var(--acc))}
+.say{position:relative;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px 12px;font-weight:900;font-size:15px}
+.say::before{content:"";position:absolute;left:-14px;top:50%;margin-top:-8px;border:8px solid transparent;border-right:11px solid var(--ink)}
+.big{font-family:var(--f-sfx);font-size:40px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+@media (max-width:440px){.side span{display:none}}
+
+/* Kuris 2.0 — acabamento partilhado com os outros minijogos */
+:root{--paper:#fff1c9;--parch:#eac78b;--gold:#f5bb45}
+.board.panel{background:linear-gradient(155deg,#ad7039,#6b3b20);border:4px solid #3e2418;border-radius:17px;box-shadow:inset 0 3px 0 #e3a768,0 6px 0 #3c2116,0 10px 20px #1e100e66;padding:7px 12px;color:#fff0c9}
+.score{background:linear-gradient(#fff2d0,#e6c58d);border:3px solid #654020;border-radius:12px;color:#44291b;padding:5px 12px;box-shadow:inset 0 2px #fff9e7,0 3px #382116;font-size:clamp(24px,5vw,34px)}
+.score span{color:#a72c24}.side{color:#fff3d7;text-shadow:1px 2px #402010}.side img{border-color:#f5cf7e}
+.mini.panel{background:linear-gradient(#f7d27e,#d99c40);border-color:#5e371b;box-shadow:inset 0 2px #fff0b5,0 3px #402413;color:#4c2b17}
+.dlg.panel{border:7px solid #7d4a25;border-radius:22px;background:radial-gradient(ellipse at 30% 0%,#fff8dc,#f0d39b 68%,#d4a764);box-shadow:inset 0 0 0 3px #c8914c,inset 0 0 0 6px #f8dda2,0 16px 45px #160b0888;padding:22px}
+.dlg h1{color:#59351e;text-shadow:1px 2px #fff4d3}.cap{color:#77451f}
+.btn{background:linear-gradient(#ffe07c,#ecaa37);border-color:#61371c;border-radius:13px;box-shadow:inset 0 3px #fff0b0,0 5px #583017;color:#573018}
+.btn.alt{background:linear-gradient(#fff5d9,#dfbb81)}
+.who{border-color:#714523;background:radial-gradient(circle at 50% 40%,#fff8df,#d6a665);box-shadow:0 4px #57321a}
+.who[aria-pressed="true"]{outline:4px solid #51a83e;outline-offset:1px;border-color:#287b2e;box-shadow:0 0 0 7px #f4d45a,0 5px #563019}
+.who[aria-pressed="true"]::after{content:'✓';position:absolute;right:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#3eab48;border:2px solid #fff3c4;color:white;font:900 17px system-ui;display:grid;place-items:center;z-index:2}
+.who span{background:#fff0c7;border-color:#674321}.overlay{background:rgba(19,30,28,.7);backdrop-filter:blur(3px)}
+#cv{border:5px solid #65401e;box-shadow:0 0 0 3px #d2a15a,0 8px 18px #21160f88;border-radius:13px}
+#banner{filter:drop-shadow(0 4px 4px #0008)}
+@media(max-width:480px){.board.panel{gap:5px;padding:5px 7px}.side img{width:30px;height:30px}.score{min-width:65px;padding:4px 6px}.dlg.panel{padding:14px}.btn{font-size:19px}}
+
+.difficulty{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.difficulty label{cursor:pointer;text-align:center;background:linear-gradient(#fff1cb,#dfb87a);border:3px solid #78451f;border-radius:11px;padding:10px 2px;font-weight:900;color:#543019}.difficulty label:has(input:checked){background:linear-gradient(#b9eb79,#69bd49);border-color:#2d8131;box-shadow:0 0 0 3px #eec45d}.difficulty input{accent-color:#287e30}.pick.h .who{min-width:0}.pick.h .who span{font-size:clamp(10px,2.5vw,14px)}
+
+/* Baliza 2.7: campo separado do controlo táctil */
+#wrap{min-height:0;flex:1 1 auto;overflow:hidden}
+#touchDock{flex:0 0 auto;box-sizing:border-box;width:min(100%,600px);height:clamp(112px,19dvh,158px);margin-bottom:max(5px,env(safe-area-inset-bottom,0px));padding:9px 16px 8px;border:4px solid #69401c;border-radius:20px;background:linear-gradient(180deg,#f9df9e 0%,#d99b50 48%,#96501e 100%);box-shadow:inset 0 3px 0 #fff3c2,0 6px 0 #4c2916,0 9px 15px #0006;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;justify-content:space-around;align-items:center;gap:3px}
+.dockHeading{font-family:var(--f-logo);font-size:clamp(12px,3.3vw,17px);color:#4a2816;text-align:center;text-shadow:0 1px #fff4d1}
+#touchTrack{position:relative;width:100%;height:50px;border:3px solid #78431f;border-radius:30px;background:linear-gradient(#774421,#ad6932);box-shadow:inset 0 4px 7px #2e160c99,0 2px #f9d58e;touch-action:none}
+.trackLine{position:absolute;left:22px;right:22px;top:50%;height:5px;transform:translateY(-50%);border-radius:8px;background:#e9bb6b}
+#touchThumb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:46px;height:46px;border:3px solid #fff4bf;border-radius:50%;background:linear-gradient(#85e74a,#228a2c);box-shadow:0 3px 0 #14571d,0 4px 9px #0007;font-size:25px;pointer-events:none}
+.dockHint{width:100%;display:flex;justify-content:space-between;gap:5px;font:700 clamp(9px,2.5vw,12px) var(--f-body);color:#fff2d2;text-shadow:0 1px 2px #4b210c}.dockHint span{color:#fff8db}
+@media(max-height:650px){#touchDock{height:100px;padding:4px 12px}.dockHeading{font-size:12px}#touchTrack{height:39px}#touchThumb{height:35px;width:35px;font-size:20px}}
+</style>
+<script src="../../js/kuris-ponte.js" data-jogo="baliza"></script></head>
+<body>
+<div class="app">
+<div class="board panel">
+<div class="side" id="sideH"><img alt="" id="hImg"/><span id="hName">Luki</span></div>
+<div class="score"><span id="sH">0</span> - <span id="sV">0</span></div>
+<div class="side" id="sideV"><span id="vName">Mauzi</span><img alt="" id="vImg"/></div>
+<button aria-label="Pausar ou continuar" class="mini panel" id="pauseBtn" type="button">⏸ Pausa</button>
+</div>
+<div id="wrap"><canvas id="cv"></canvas></div>
+<div id="touchDock" aria-label="Área de controlo do guarda-redes">
+  <div class="dockHeading">✋ DESLIZA PARA MOVER O TEU KURI</div>
+  <div id="touchTrack"><div class="trackLine"></div><div id="touchThumb">⚽</div></div>
+  <div class="dockHint">◀ ESQUERDA <span>ARRASTA O DEDO AQUI</span> DIREITA ▶</div>
+</div>
+</div>
+<div hidden="" id="banner"></div>
+<div hidden="" id="bubble"></div>
+<div class="overlay" id="startDlg">
+<div class="dlg panel">
+<div class="cap">⚽ Os Kuris · Desafio dos guarda-redes</div>
+<h1>Baliza dos <span>Kuris</span></h1>
+<p>Defende a baliza de baixo! Desliza o dedo ou usa as setas para mover o teu guarda-redes. A bola faz tabela nas paredes: cada defesa devolve-a ao adversário. O primeiro a marcar 5 golos vence!</p>
+<div class="cap">Dificuldade</div><div aria-label="Dificuldade" class="difficulty" role="radiogroup"><label><input name="diff" type="radio" value="facil"/> Fácil</label><label><input checked="" name="diff" type="radio" value="normal"/> Normal</label><label><input name="diff" type="radio" value="dificil"/> Difícil</label></div><div class="cap">O teu herói</div>
+<div class="pick h" id="pickH"></div>
+<div class="cap">O adversário</div>
+<div class="pick v" id="pickV"></div>
+<div class="vinfo" id="vinfo"></div>
+<button class="btn" id="goBtn" type="button">Apito inicial!</button>
+</div>
+</div>
+<div class="overlay" hidden="" id="pauseDlg"><div class="dlg panel"><h1>⏸ Pausa</h1><p>O jogo está parado.</p><button class="btn" id="resumeBtn">▶ Continuar</button><button class="btn alt" id="restartBtn">↻ Recomeçar</button><button class="btn alt" id="menuBtn">⌂ Menu principal</button></div></div><div class="overlay" hidden="" id="endDlg">
+<div class="dlg panel">
+<div class="cap" id="endCap">Fim do jogo</div>
+<h1 id="endTitle">Vitória!</h1>
+<div class="big" id="endScore">5 - 0</div>
+<div class="hero"><img alt="" id="endImg"/><div class="say" id="endSay"></div></div>
+<div class="row"><button class="btn" id="againBtn" type="button">Desforra!</button><button class="btn alt" id="changeBtn" type="button">Trocar equipas</button></div>
+</div>
+</div>
+<script src="jogo.js"></script>
+</body>
+</html>

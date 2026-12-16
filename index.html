@@ -184,6 +184,27 @@
     .mauzi .texto { border-left: 0; border-top: var(--traco) solid var(--tinta); }
   }
 
+  /* ---------- Jogos ---------- */
+  .jogos { margin-top: 72px; padding: 30px 28px 34px; background: #3f8f55;
+    background-image: radial-gradient(rgba(255,255,255,.14) 2px, transparent 2.4px); background-size: 12px 12px; }
+  .jogos .seccao-titulo { margin-top: 0; color: #fff; }
+  .jogos .seccao-intro { color: #fff; font-weight: 700; }
+  .grelha-jogos { list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .grelha-jogos a {
+    display: flex; flex-direction: column; height: 100%;
+    text-decoration: none; color: var(--tinta);
+    background: #fff; border: 3px solid var(--tinta); border-radius: 14px; overflow: hidden;
+    box-shadow: 5px 5px 0 var(--tinta);
+    transition: transform .1s, box-shadow .1s;
+  }
+  .grelha-jogos a:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--tinta); }
+  .grelha-jogos a:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--tinta); }
+  .grelha-jogos img { width: 100%; aspect-ratio: 16 / 9.5; object-fit: contain; background: #fdf3d8; padding: 6px; }
+  .grelha-jogos span { padding: 8px 12px 12px; font-size: 15px; font-weight: 700; line-height: 1.35; border-top: 3px solid var(--tinta); flex: 1; }
+  .jogos .rodape-jogos { margin: 24px 0 0; display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; color: #fff; font-weight: 700; }
+  @media (max-width: 560px) { .jogos { padding: 22px 14px 26px; } .grelha-jogos { grid-template-columns: 1fr 1fr; gap: 12px; } .grelha-jogos span { font-size: 13.5px; } }
+
   /* ---------- O livro ---------- */
   .livro { margin-top: 72px; display: grid; grid-template-columns: 380px 1fr; background: var(--mar); color: #fff; }
   .livro .montra {
@@ -267,6 +288,7 @@
     <nav aria-label="Secções">
       <a href="#historia">A história</a>
       <a href="#personagens">Personagens</a>
+      <a href="#jogos">Jogos</a>
       <a href="#livro">O livro</a>
       <a href="#autor">O autor</a>
     </nav>
@@ -354,6 +376,28 @@
           <p>Chefe do bando Guni. Esperto, convencido e com muita vontade de comer mousse de chocolate.</p>
         </div>
       </article>
+    </div>
+  </section>
+
+  <!-- ======= Jogos (copiados da app: scripts/atualizar-jogos.sh) ======= -->
+  <section class="vinheta jogos" id="jogos">
+    <h2 class="seccao-titulo">Diverte-te com os Kuris</h2>
+    <p class="seccao-intro">Dez jogos com o Luki, o Fuzi, a Puki e o bando do Mauzi. Joga aqui no browser, no computador ou no telemóvel.</p>
+    <ul class="grelha-jogos">
+      <li><a href="jogos/#memoria"><img src="jogos/imagens/cartoes/memoria.webp" alt="Memória dos Kuris" loading="lazy"><span>Encontra os pares e evita o símbolo Guni.</span></a></li>
+      <li><a href="jogos/#copos"><img src="jogos/imagens/cartoes/copos.webp" alt="Os Copos do Mauzi" loading="lazy"><span>Segue o copo certo com muita atenção.</span></a></li>
+      <li><a href="jogos/#linha"><img src="jogos/imagens/cartoes/linha.webp" alt="Kuris em Linha" loading="lazy"><span>Pensa bem e completa a tua linha.</span></a></li>
+      <li><a href="jogos/#baliza"><img src="jogos/imagens/cartoes/baliza.webp" alt="Baliza dos Kuris" loading="lazy"><span>Defende a baliza e marca pontos!</span></a></li>
+      <li><a href="jogos/#voo"><img src="jogos/imagens/cartoes/voo.webp" alt="Voo dos Kuris" loading="lazy"><span>Voa sobre Ryu e apanha os potes de mel.</span></a></li>
+      <li><a href="jogos/#pontaria"><img src="jogos/imagens/cartoes/pontaria.webp" alt="Pontaria da Puki" loading="lazy"><span>Aponta, calcula a força e acerta no Bupi!</span></a></li>
+      <li><a href="jogos/#gunis"><img src="jogos/imagens/cartoes/gunis.webp" alt="Apanha os Gunis!" loading="lazy"><span>Apanha os Gunis que espreitam dos barris e evita os Kuris.</span></a></li>
+      <li><a href="jogos/#prancha"><img src="jogos/imagens/cartoes/prancha.webp" alt="A Prancha do Mauzi" loading="lazy"><span>Adivinha a palavra em 60 segundos!</span></a></li>
+      <li><a href="jogos/#sudokuri"><img src="jogos/imagens/cartoes/sudokuri.webp" alt="Sudokuri" loading="lazy"><span>Resolve o Sudoku com nove personagens dos Kuris.</span></a></li>
+      <li><a href="jogos/#fuga-rio"><img src="jogos/imagens/cartoes/fuga-rio.webp" alt="Fuga no Rio" loading="lazy"><span>Ajuda o Luki a desviar-se dos troncos no rio de Ryu.</span></a></li>
+    </ul>
+    <div class="rodape-jogos">
+      <a class="botao" href="jogos/">Ver o meu perfil e recordes</a>
+      <span>Os recordes ficam guardados neste dispositivo.</span>
     </div>
   </section>
 

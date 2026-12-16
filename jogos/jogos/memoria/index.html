@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+
+<html lang="pt">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}
+/* Kuris 2.0: ergonomia e estados */
+button{touch-action:manipulation}button:focus-visible{outline:4px solid #2584bd;outline-offset:3px}
+#board.is-paused #grid{visibility:hidden}
+.starline{font-size:29px!important;color:#d18b13;letter-spacing:5px;text-shadow:1px 2px #65452b}
+#pauseDlg{z-index:9}
+#pauseDlg .dlg{max-width:370px}
+#pauseDlg .btn{width:100%;align-self:stretch}
+@media(max-width:600px){header{gap:5px}.iconbtn{padding:6px 8px;font-size:12px}.dlg{padding:15px}.lvl{min-height:65px}.btn{min-height:46px}}
+@media(max-width:380px){.logo{display:none}.stat{padding:3px 5px;min-width:38px}.stat small{font-size:9px}}
+
+/* Seleção de dificuldade: estado inequívoco e acessível */
+#levels .lvl{position:relative;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease!important;min-height:93px}
+#levels .lvl[aria-pressed="true"]{background:linear-gradient(180deg,#e9ffae 0%,#a8e56b 48%,#68b93f 100%)!important;border:4px solid #286f27!important;box-shadow:0 0 0 3px #fff0a6,0 7px 0 #326d2c,0 10px 15px #2b481d88!important;transform:translateY(-4px) scale(1.035);z-index:1;color:#183d19!important}
+#levels .lvl[aria-pressed="true"] b{color:#194d19!important;text-shadow:0 1px #f7ffe6}
+#levels .lvl[aria-pressed="true"]::after{content:"✓";position:absolute;top:-12px;right:-10px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#247e2c;color:white;border:3px solid #fff3b5;font:900 18px system-ui;box-shadow:0 2px 4px #25401588}
+#levels .lvl[aria-pressed="false"]{filter:saturate(.68) brightness(.96);opacity:.85}
+#levels .lvl[aria-pressed="false"]:hover{filter:none;opacity:1}
+#levels .lvl:focus-visible{outline:4px solid #1976d2;outline-offset:5px}
+#levelChoice{margin-top:1px;text-align:center;font-weight:900;font-size:14px;color:#315d23;background:#e8f7cc;border:2px solid #83b857;border-radius:12px;padding:6px 9px}
+@media(prefers-reduced-motion:reduce){#levels .lvl{transition:none!important}}
+</style>
+<title>Memória dos Kuris</title>
+<meta content="cover" name="claude:viewport-fit-sides"/>
+<link rel="stylesheet" href="../../fontes/fontes.css">
+<style>
+/* Layout: a ilha dos Kuris em fundo fixo; tabuleiro centrado que se ajusta ao ecrã; interface ao estilo das fichas das personagens (papel creme, pinceladas de cor, pergaminho). Visual único (não muda com o tema). */
+:root{
+  --ink:#24202b; --paper:#fbf6ea; --parch:#ecd3a0; --guni:#8a2323; --gold:#e8b84a; --sea:#1d6fb8;
+  --f-title:"Lilita One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;
+  --f-sfx:"Bangers","Impact","Arial Black",sans-serif;
+  --f-body:"Nunito","Segoe UI",system-ui,sans-serif;
+  --cw:90px;
+  color-scheme:light;
+}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{margin:0;background:#2b7fc4 url("../../imagens/fundo-ilhas.webp") center/cover no-repeat fixed;color:var(--ink);font-family:var(--f-body);overflow:hidden;-webkit-user-select:none;user-select:none}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(10,30,60,.35));z-index:0}
+.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;box-sizing:border-box;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-block:10px}
+.panel{background:var(--paper);border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink)}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;justify-content:center}
+.logo{font-family:var(--f-title);font-size:22px;line-height:1;padding:7px 12px;display:flex;align-items:center;gap:6px;background:var(--parch)}
+.logo span{color:var(--guni)}
+.stat{padding:4px 10px;display:flex;flex-direction:column;justify-content:center;min-width:54px;font-variant-numeric:tabular-nums}
+.stat small{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;opacity:.75}
+.stat b{font-family:var(--f-title);font-weight:400;font-size:19px;line-height:1.05}
+.gunis{display:flex;gap:4px;align-items:center;height:22px}
+.gslot{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--ink);background:#e9e2d2 url("imagens/guni-espaco.webp") center/120% no-repeat;filter:grayscale(1) opacity(.45);box-sizing:border-box}
+.gslot.on{filter:none;background-color:#141012}
+.iconbtn{font-family:var(--f-title);font-size:15px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+.iconbtn:active,.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#board{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding-top:10px}
+#grid{display:grid;gap:var(--gap,8px);grid-template-columns:repeat(var(--cols,4),var(--cw))}
+.card{width:var(--cw);aspect-ratio:3/4;padding:0;border:0;background:none;cursor:pointer;perspective:700px;max-width:100%}
+.inner{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.card.up .inner{transform:rotateY(180deg)}
+.side{position:absolute;inset:0;border:3px solid var(--ink);border-radius:9px;box-shadow:3px 3px 0 var(--ink);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-sizing:border-box}
+.back{background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.35),transparent 55%),radial-gradient(ellipse at 80% 90%,rgba(122,78,42,.28),transparent 60%),var(--parch);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6%}
+.back::before{content:"";position:absolute;inset:6%;border:2px solid rgba(122,78,42,.5);border-radius:5px}
+.back svg{width:46%;height:auto}
+.back .tag{font-family:var(--f-title);font-size:calc(var(--cw)*.13);color:#5a3a1e;letter-spacing:.05em}
+.front{transform:rotateY(180deg);background:radial-gradient(circle,rgba(255,255,255,.5) 18%,transparent 20%) 0 0/9px 9px,radial-gradient(circle at 50% 40%,#fffaf0,var(--acc))}
+.front img{position:absolute;left:0;right:0;bottom:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.name{position:absolute;left:5%;right:5%;bottom:5%;background:var(--paper);border:2.5px solid var(--ink);border-radius:5px;text-align:center;font-family:var(--f-title);font-size:calc(var(--cw)*.15);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 -.35em 0 var(--acc)}
+.guni .front{background:#141012}
+.guni .front img{object-fit:contain;object-position:50% 38%;height:86%}
+.guni .name{background:var(--guni);color:var(--paper);box-shadow:none}
+.sfx{position:absolute;top:5%;left:0;right:0;text-align:center;transform:rotate(-8deg);font-family:var(--f-sfx);font-size:calc(var(--cw)*.125);color:var(--gold);-webkit-text-stroke:1px var(--ink);letter-spacing:.03em}
+.card.match .side{box-shadow:0 0 0 3px var(--gold),3px 3px 0 var(--ink)}
+.card.match .inner{animation:pop .5s ease}
+.card.hit .inner{animation:wob .6s ease}
+@keyframes pop{0%{transform:rotateY(180deg) scale(1)}40%{transform:rotateY(180deg) scale(1.1)}100%{transform:rotateY(180deg) scale(1)}}
+@keyframes wob{0%,100%{transform:rotateY(180deg)}25%{transform:rotateY(180deg) rotate(-6deg)}50%{transform:rotateY(180deg) rotate(5deg)}75%{transform:rotateY(180deg) rotate(-3deg)}}
+#bubble{position:fixed;z-index:5;transform:translate(-50%,-100%);background:#fff;border:3px solid var(--ink);border-radius:18px;padding:7px 12px;font-weight:900;font-size:14px;line-height:1.25;max-width:220px;text-align:center;pointer-events:none}
+#bubble::after{content:"";position:absolute;left:50%;bottom:-15px;margin-left:-8px;border:8px solid transparent;border-top:11px solid var(--ink)}
+#bubble b{display:block;font-family:var(--f-title);font-weight:400;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--guni)}
+#banner{position:fixed;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);font-family:var(--f-sfx);font-size:clamp(40px,12vw,84px);color:var(--gold);-webkit-text-stroke:3px var(--ink);text-shadow:5px 5px 0 var(--ink);pointer-events:none;letter-spacing:.03em;white-space:nowrap}
+.overlay{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(20,30,50,.45);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px;box-sizing:border-box}
+.dlg{max-width:460px;width:100%;max-height:100%;overflow:auto;box-sizing:border-box;padding:20px;display:flex;flex-direction:column;gap:12px}
+.dlg h1{margin:0;font-family:var(--f-title);font-weight:400;font-size:clamp(30px,8vw,42px);line-height:.95;text-wrap:balance}
+.dlg h1 span{color:var(--guni)}
+.dlg p{margin:0;font-size:15px;line-height:1.45;font-weight:600}
+.cap{font-family:var(--f-title);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a4e2a}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lvl{padding:8px 6px;cursor:pointer;text-align:center;display:flex;flex-direction:column;gap:2px;color:var(--ink);font-family:var(--f-body)}
+.lvl b{font-family:var(--f-title);font-weight:400;font-size:18px}
+.lvl span{font-size:11px;font-weight:800;line-height:1.25}
+.lvl em{font-style:normal;font-size:11px;font-weight:900;color:#7a4e2a;font-variant-numeric:tabular-nums;min-height:14px}
+.lvl[aria-pressed="true"]{background:var(--parch)}
+.btn{align-self:flex-start;font-family:var(--f-title);font-size:22px;letter-spacing:.03em;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink);padding:8px 22px;cursor:pointer}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn.alt{background:var(--paper);font-size:18px}
+.stats{display:flex;gap:18px;font-variant-numeric:tabular-nums}
+.stats div{display:flex;flex-direction:column}
+.stats strong{font-family:var(--f-title);font-weight:400;font-size:28px}
+.stats span{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em}
+.hero{display:flex;gap:14px;align-items:center}
+.hero .pic{width:96px;height:128px;flex:none;border:3px solid var(--ink);border-radius:9px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#fffaf0,var(--acc))}
+.hero .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.say{position:relative;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px 12px;font-weight:900;font-size:15px}
+.say::before{content:"";position:absolute;left:-14px;top:50%;margin-top:-8px;border:8px solid transparent;border-right:11px solid var(--ink)}
+.cast{display:flex;gap:4px;justify-content:center}
+.cast img{width:16.6%;max-width:64px;aspect-ratio:3/4;object-fit:cover;object-position:50% 0;border:2.5px solid var(--ink);border-radius:7px;background:radial-gradient(circle at 50% 40%,#fffaf0,#e9d6ad)}
+@media (max-width:520px){.logo{font-size:18px}.stat b{font-size:17px}.stat{min-width:46px;padding:3px 8px}}
+@media (prefers-reduced-motion:reduce){.inner{transition:none}.card.match .inner,.card.hit .inner{animation:none}}
+</style>
+<style>
+/* MEMÓRIA 2.1 — interface de aventura, recursos offline */
+:root{--wood:#79401f;--wood-dark:#44220f;--cream:#fff0c8;--edge:#d8a456}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(7,34,44,.13),rgba(13,30,26,.27));pointer-events:none;z-index:0}
+header{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;padding:9px 12px;background:linear-gradient(180deg,#995a2d 0%,#6c351b 72%,#4a250f 100%);border-bottom:5px solid #d7a254;box-shadow:0 5px 0 #3b2314,0 12px 20px #0006}
+header .panel{background:linear-gradient(145deg,#fff5d7,#eac98b);border:3px solid #9e632d;border-radius:13px;box-shadow:inset 0 2px #fff9,0 3px 0 #42220f,0 4px 9px #0004;color:#3b2518}
+header .logo{font-weight:1000;letter-spacing:.3px;color:#fff4ca!important;background:linear-gradient(135deg,#a34d21,#5b2b18)!important;border-color:#e8b456!important;text-shadow:1px 3px #341809;transform:rotate(-2deg)}
+header .logo span{color:#ffdc4d!important}
+header .stat{min-width:64px;position:relative;padding:6px 12px 6px 36px!important}
+header .stat small{font-weight:900;color:#81532c;letter-spacing:.4px}
+header .stat b{font-size:clamp(15px,2.4vw,22px);color:#362113}
+header .stat:before{position:absolute;left:7px;top:50%;transform:translateY(-50%);font-size:23px}
+header .stat:nth-of-type(2):before{content:'⭐'}
+header .stat:nth-of-type(3):before{content:'🃏'}
+header .stat:nth-of-type(4):before{content:'⏱️'}
+header .stat:nth-of-type(5):before{content:'⚠️'}
+header .iconbtn{min-height:44px;min-width:46px;background:linear-gradient(#f8cc65,#d8872e)!important;border:3px solid #6b381c!important;border-radius:50px!important;box-shadow:inset 0 2px #fff9,0 4px #542d1b!important;color:#3e240d!important;font-weight:1000!important}
+header .iconbtn:active,.btn:active{transform:translateY(3px);filter:brightness(.94)}
+#board{position:relative;z-index:1}
+.overlay{z-index:7;background:rgba(18,30,25,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:15px;overflow-y:auto}
+.overlay .dlg{position:relative;isolation:isolate;max-height:calc(100dvh - 38px);overflow-y:auto;box-sizing:border-box;width:min(95vw,510px);max-width:510px!important;padding:27px 24px 24px!important;background:radial-gradient(ellipse at 50% 20%,#fff7d9 0%,#f5dfad 70%,#e5bb77 100%)!important;border:9px solid #85502b!important;border-radius:24px!important;outline:4px solid #dba75a;box-shadow:inset 0 0 0 3px #f9d78c,0 12px 0 #3c2416,0 20px 45px #0009!important;color:#392619}
+.overlay .dlg:before,.overlay .dlg:after{content:'🍃';position:absolute;top:2px;font-size:29px;z-index:1;filter:drop-shadow(1px 2px 1px #583)}
+.overlay .dlg:before{left:0;transform:rotate(-35deg)}.overlay .dlg:after{right:0;transform:rotate(45deg)}
+.overlay .cap{display:table;margin:0 auto 12px;padding:7px 22px!important;background:linear-gradient(#a96832,#713b21)!important;border:3px solid #e8b75e!important;border-radius:40px!important;box-shadow:0 4px #472716;color:#fff3cf!important;font-weight:900;letter-spacing:.5px;text-shadow:0 2px #4c2619}
+.overlay h1{font-size:clamp(29px,6vw,45px)!important;line-height:1.08!important;color:#5c311d!important;text-shadow:1px 2px #fff9!important;margin:9px auto 12px!important}
+.overlay h1 span{color:#b95d1f!important}
+.overlay p{color:#5b3a25;line-height:1.5}
+.overlay .btn{border:3px solid #386b17!important;border-radius:22px!important;background:linear-gradient(#9ae64e 0%,#4fb72e 48%,#25831d 100%)!important;color:#fff!important;text-shadow:1px 2px #27641b!important;box-shadow:inset 0 2px #fff8,0 5px 0 #235b19,0 8px 12px #0003!important;font-weight:1000;min-height:49px;transition:filter .15s,transform .12s}
+.overlay .btn.alt{background:linear-gradient(#75d7ff,#2595d5 50%,#1461a8)!important;border-color:#155d95!important;box-shadow:inset 0 2px #fff8,0 5px #14456e!important;text-shadow:1px 2px #14456e!important}
+#endDlg.defeat .dlg{border-color:#8e3529!important;outline-color:#dd7954;background:radial-gradient(ellipse at top,#fff0d2,#e8b6a1)!important}
+#endDlg:not(.defeat) .dlg{outline-color:#e5c353}
+#endStars{font-size:36px!important;filter:drop-shadow(0 3px 1px #7e4c17)}
+.overlay .stats>div{background:#fff3d4;border:2px solid #c99555;border-radius:14px}
+#startDlg .cast{min-height:95px;display:flex;align-items:center;justify-content:center;gap:6px}
+.canon-strip{display:flex;justify-content:center;align-items:end;gap:5px;margin:8px auto 13px;max-height:112px}
+.canon-strip img{height:clamp(66px,14vw,106px);width:23%;object-fit:contain;filter:drop-shadow(0 4px 2px #5b3a2377)}
+.canon-strip img:nth-child(2){transform:rotate(4deg)}.canon-strip img:nth-child(3){transform:rotate(-5deg)}
+#pauseDlg .canon-strip img{height:80px}
+#endDlg .canon-strip img{height:95px}
+#levels .lvl{border:3px solid #9a622f!important;border-radius:15px!important;background:linear-gradient(#fff7d9,#e9c98c)!important;box-shadow:0 4px 0 #7a4a25!important;color:#54331c!important}
+#levels .lvl.selected,#levels .lvl.active,[aria-pressed=true].lvl{border-color:#4c962b!important;background:linear-gradient(#d8f8a3,#8dcb55)!important}
+#grid{filter:drop-shadow(0 4px 7px #17271955)}
+@media(max-width:600px){header{gap:5px;padding:7px 5px}header .logo{font-size:13px;padding:5px!important}header .stat{min-width:40px;padding:4px 5px 4px 27px!important}header .stat:before{left:4px;font-size:18px}header .stat small{font-size:9px}header .iconbtn{font-size:12px!important;min-height:40px;min-width:40px;padding:5px!important}.overlay .dlg{padding:21px 13px 17px!important;border-width:6px!important}}
+@media(max-width:360px){header .logo{display:none}header .stat{padding-left:23px!important}}
+@media(prefers-reduced-motion:reduce){.overlay .btn{transition:none}}
+</style><style id="menu-mobile-fit">
+/* Menu integrado: garantir que o ecrã de fim de partida cabe e pode deslizar. */
+html,body{height:100%;min-height:0}
+.overlay{align-items:flex-start!important;justify-content:safe center!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 10px 18px!important}
+.overlay .dlg{flex:0 0 auto!important;max-height:none!important;overflow:visible!important;margin:auto!important;padding:13px 13px 16px!important;gap:8px!important;border-width:6px!important}
+#endDlg .dlg h1{font-size:clamp(25px,7vw,35px)!important;line-height:1.02!important}
+#endDlg .canon-strip{max-height:68px!important;margin:2px auto 4px!important}
+#endDlg .canon-strip img{max-height:65px!important;width:auto!important}
+#endDlg .hero{gap:8px!important}
+#endDlg .hero .pic{width:67px!important;height:86px!important}
+#endDlg .hero .say{font-size:13px!important;line-height:1.25!important;padding:6px 8px!important}
+#endDlg .stats{gap:7px!important}
+#endDlg .stats>div{padding:5px!important}
+#endDlg .starline{font-size:24px!important;letter-spacing:2px!important}
+#endDlg p{font-size:13px!important;line-height:1.3!important}
+#endDlg .btn{min-height:43px!important}
+@media(max-height:680px){#endDlg .canon-strip{max-height:53px!important}#endDlg .canon-strip img{max-height:50px!important}#endDlg .hero .pic{width:55px!important;height:72px!important}}
+</style><script src="../../js/kuris-ponte.js" data-jogo="memoria"></script></head>
+<body>
+<div class="app">
+<header>
+<div class="logo panel">Memória <span>Kuris</span></div>
+<div class="stat panel"><small>Pares</small><b id="sPairs">0/0</b></div>
+<div class="stat panel"><small>Jogadas</small><b id="sMoves">0</b></div>
+<div class="stat panel"><small>Tempo</small><b id="sTime">0:00</b></div>
+<div class="stat panel"><small>Gunis</small><div class="gunis" id="sGunis"></div></div>
+<button aria-label="Desligar som" class="iconbtn panel" id="soundBtn" type="button">🔊</button><button class="iconbtn panel" id="pauseBtn" type="button">Pausa</button><button class="iconbtn panel" id="menuBtn" type="button">Menu</button>
+</header>
+<main id="board"><div id="grid"></div></main>
+</div>
+<div hidden="" id="bubble"></div>
+<div hidden="" id="banner"></div>
+<div class="overlay" id="startDlg">
+<div class="dlg panel">
+<div class="cap">Os Kuris · jogo da memória</div>
+<h1>Memória dos <span>Kuris</span></h1><div aria-hidden="true" class="canon-strip"><img alt="" src="imagens/faixa-1.webp"/><img alt="" src="imagens/faixa-2.webp"/><img alt="" src="imagens/faixa-3.webp"/></div>
+<div class="cast" id="cast" style="display:none!important"></div>
+<p>Encontra os pares das personagens. Cuidado: os Gunis do Mauzi estão escondidos entre as cartas. Se encontrares <b>3 símbolos dos Gunis</b>, perdes!</p>
+<div class="levels" id="levels"></div><div id="levelChoice" role="status" aria-live="polite"></div>
+<p style="font-size:13px">No início vês todas as cartas durante uns segundos. Memoriza onde estão os Gunis!</p>
+<button class="btn" id="playBtn" type="button">Jogar</button>
+</div>
+</div>
+<div class="overlay" hidden="" id="pauseDlg"><div class="dlg panel"><div class="cap">Memória dos Kuris</div><h1>Jogo em <span>pausa</span></h1><div aria-hidden="true" class="canon-strip"><img alt="" src="imagens/faixa-1.webp"/><img alt="" src="imagens/faixa-1.webp"/></div><p>As cartas estão escondidas. O tempo está parado.</p><button class="btn" id="resumeBtn" type="button">Continuar</button><button class="btn alt" id="pauseMenuBtn" type="button">Escolher nível</button></div></div><div class="overlay" hidden="" id="endDlg">
+<div class="dlg panel">
+<div class="cap" id="endCap">Fim do jogo</div>
+<h1 id="endTitle">Todos os <span>pares!</span></h1><div aria-hidden="true" class="canon-strip"><img alt="" src="imagens/faixa-1.webp"/><img alt="" src="imagens/faixa-2.webp"/><img alt="" src="imagens/faixa-3.webp"/></div>
+<div class="hero" id="endHero"></div>
+<div class="stats">
+<div><strong id="eMoves">0</strong><span>jogadas</span></div>
+<div><strong id="eTime">0:00</strong><span>tempo</span></div>
+<div><strong id="eGunis">0</strong><span>Gunis</span></div>
+</div>
+<p aria-live="polite" class="starline" id="endStars"></p><p id="endBest" style="font-size:13px"></p>
+<div class="row"><button class="btn" id="againBtn" type="button">Jogar outra vez</button><button class="btn alt" id="toMenu" type="button">Mudar nível</button></div>
+</div>
+</div>
+<script src="jogo.js"></script>
+<script>(function(){const d=document.getElementById('endDlg'),t=document.getElementById('endTitle');if(!d||!t)return;const m=new MutationObserver(()=>{const x=(t.textContent+' '+(document.getElementById('endCap')?.textContent||'')).toLowerCase();d.classList.toggle('defeat',/perd|guni|derrota|fim/.test(x)&&!/todos os pares/.test(x));});m.observe(t,{subtree:true,childList:true,characterData:true});})();</script></body>
+</html>

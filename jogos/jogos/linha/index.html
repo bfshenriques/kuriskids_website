@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}
+/* 2.1: botão flutuante, sem retirar largura ao tabuleiro */
+#stage{position:relative;gap:0}
+#raise{position:absolute;right:8px;bottom:12px;z-index:3;min-width:0;min-height:0;padding:9px 12px;font-size:13px;line-height:1.1;border-radius:16px;box-shadow:0 5px 0 #75401c,0 8px 12px #0005;opacity:.94}
+#raise small{font-size:9px}
+#raise:active{transform:translateY(3px);box-shadow:0 2px 0 #75401c}
+@media(max-width:520px){#raise{right:5px;bottom:7px;padding:8px 10px;font-size:12px}#raise small{font-size:8px}}
+</style>
+<title>Kuris em Linha</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../../fontes/fontes.css">
+<style>
+/* Layout: ilha dos Kuris em fundo fixo; poço de peças ao centro com a linha-limite; painéis de papel ao estilo das fichas. Visual único (não muda com o tema). */
+:root{
+  --ink:#24202b; --paper:#fbf6ea; --parch:#ecd3a0; --guni:#8a2323; --gold:#e8b84a; --danger:#e23b3b;
+  --f-title:"Lilita One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;
+  --f-sfx:"Bangers","Impact","Arial Black",sans-serif;
+  --f-body:"Nunito","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{margin:0;background:#2b7fc4 url("../../imagens/fundo-ilhas.webp") center/cover no-repeat fixed;color:var(--ink);font-family:var(--f-body);overflow:hidden;-webkit-user-select:none;user-select:none}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(10,30,60,.35));z-index:0}
+.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;box-sizing:border-box;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-block:10px;gap:10px}
+.panel{background:var(--paper);border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink)}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;justify-content:center}
+.logo{font-family:var(--f-title);font-size:22px;line-height:1;padding:7px 12px;display:flex;align-items:center;gap:6px;background:var(--parch)}
+.logo span{color:var(--guni)}
+.stat{padding:4px 10px;display:flex;flex-direction:column;justify-content:center;min-width:58px;font-variant-numeric:tabular-nums}
+.stat small{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;opacity:.75}
+.stat b{font-family:var(--f-title);font-weight:400;font-size:19px;line-height:1.05}
+.iconbtn{font-family:var(--f-title);font-size:15px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+.iconbtn:active,.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:12px}
+#well{position:relative;border:3px solid var(--ink);border-radius:12px;box-shadow:5px 5px 0 var(--ink);background:rgba(251,246,234,.78);overflow:hidden}
+#well canvas{display:block;touch-action:none}
+#raise{font-family:var(--f-title);font-size:15px;padding:8px 12px;cursor:pointer;color:var(--ink);background:var(--gold);align-self:flex-end;line-height:1.1}
+#raise small{display:block;font-family:var(--f-body);font-weight:800;font-size:10px}
+#banner{position:fixed;z-index:4;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-4deg);font-family:var(--f-sfx);font-size:clamp(40px,12vw,84px);color:var(--gold);-webkit-text-stroke:3px var(--ink);text-shadow:5px 5px 0 var(--ink);pointer-events:none;letter-spacing:.03em;white-space:nowrap}
+#bubble{position:fixed;z-index:5;transform:translate(-50%,-100%);background:#fff;border:3px solid var(--ink);border-radius:18px;padding:7px 12px;font-weight:900;font-size:14px;line-height:1.25;max-width:220px;text-align:center;pointer-events:none}
+#bubble::after{content:"";position:absolute;left:50%;bottom:-15px;margin-left:-8px;border:8px solid transparent;border-top:11px solid var(--ink)}
+#bubble b{display:block;font-family:var(--f-title);font-weight:400;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--guni)}
+.overlay{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(20,30,50,.45);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px;box-sizing:border-box}
+.dlg{max-width:460px;width:100%;max-height:100%;overflow:auto;box-sizing:border-box;padding:20px;display:flex;flex-direction:column;gap:12px}
+.dlg h1{margin:0;font-family:var(--f-title);font-weight:400;font-size:clamp(30px,8vw,42px);line-height:.95;text-wrap:balance}
+.dlg h1 span{color:var(--guni)}
+.dlg p{margin:0;font-size:15px;line-height:1.45;font-weight:600}
+.dlg ul{margin:0;padding-left:20px;font-size:14px;line-height:1.45;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.cap{font-family:var(--f-title);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a4e2a}
+.btn{align-self:flex-start;font-family:var(--f-title);font-size:22px;letter-spacing:.03em;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink);padding:8px 22px;cursor:pointer}
+.pieces{display:flex;gap:6px;flex-wrap:wrap}
+.pieces img{width:44px;height:44px;border:2.5px solid var(--ink);border-radius:9px;background:var(--acc)}
+.stats{display:flex;gap:18px;font-variant-numeric:tabular-nums}
+.stats div{display:flex;flex-direction:column}
+.stats strong{font-family:var(--f-title);font-weight:400;font-size:28px}
+.stats span{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em}
+.hero{display:flex;gap:14px;align-items:center}
+.hero .pic{width:96px;height:128px;flex:none;border:3px solid var(--ink);border-radius:9px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#fffaf0,#e88a8f)}
+.hero .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.say{position:relative;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px 12px;font-weight:900;font-size:15px}
+.say::before{content:"";position:absolute;left:-14px;top:50%;margin-top:-8px;border:8px solid transparent;border-right:11px solid var(--ink)}
+@media (max-width:520px){.logo{font-size:18px}.stat b{font-size:17px}.stat{min-width:48px;padding:3px 8px}}
+
+/* Kuris 2.0 — madeira, pergaminho e controlos móveis */
+:root{--ink:#482914;--paper:#ffe6b4;--parch:#f2ca85;--gold:#f8b93b}
+.panel{background:linear-gradient(155deg,#fff1cc,#eac184);border:3px solid #75401c;border-radius:15px;box-shadow:inset 0 3px 0 #fff6d9,0 6px 0 #4b2b15,0 9px 14px #21120980}
+.logo{background:linear-gradient(155deg,#9b592c,#613313);color:#fff0c5;text-shadow:2px 3px #341b11;border-color:#c88746;font-size:clamp(17px,4vw,25px)}.logo span{color:#ffcb48}
+.stat{min-width:52px;align-items:center}.stat b{color:#673415;font-size:clamp(17px,4vw,24px)}
+.iconbtn{background:linear-gradient(#ffde8a,#e8a448);min-height:42px}
+#well{border:6px ridge #ad6c31;border-radius:16px;box-shadow:0 0 0 3px #4a2815,0 9px 22px #201008a0;background:#fff0c9}
+#raise{background:linear-gradient(#f7d265,#d98722);border-color:#77401b;min-width:68px;min-height:80px;touch-action:manipulation}
+.overlay{background:rgba(26,15,10,.72);backdrop-filter:blur(3px)}
+.dlg{background:linear-gradient(140deg,#ffeac1,#f1c786);border:8px ridge #9c602f;border-radius:24px;box-shadow:0 14px 0 #422512,0 26px 45px #0009;padding:clamp(16px,4vw,26px)}
+.dlg h1{color:#543019;text-shadow:1px 2px #fff5d9}.cap{color:#8d481b;font-weight:900}
+.btn{border:3px solid #245b16;border-radius:18px;background:linear-gradient(#b6f675,#3cc514 70%,#138522);color:white;text-shadow:1px 2px #195512;box-shadow:inset 0 3px #eaffce,0 6px #155e16,0 9px 12px #0004;padding:12px 22px;cursor:pointer;align-self:stretch;text-align:center}
+.btn.secondary{background:linear-gradient(#ffd28b,#df8b38);border-color:#8d4a1b;box-shadow:inset 0 3px #fff3cc,0 6px #8d4a1b}
+.pieces img{border:3px solid #8d502a;background:#ffe8b5;border-radius:12px;object-fit:cover}
+.tip{padding:10px;background:#fff1cd;border:2px dashed #bf8a45;border-radius:12px}
+#combo{position:fixed;left:50%;top:33%;transform:translate(-50%,-50%) rotate(-7deg);z-index:5;font:clamp(35px,9vw,68px) Impact,sans-serif;color:#ffdf4e;-webkit-text-stroke:2px #713415;text-shadow:4px 5px #34190e;pointer-events:none}
+@media(max-width:520px){.app{padding-left:5px;padding-right:5px}header{gap:5px}.stat{padding:4px 6px;min-width:42px}.logo{padding:8px}.iconbtn{padding:6px 9px;font-size:13px}#stage{gap:5px}#raise{padding:8px 5px;font-size:13px}#raise small{font-size:9px}}
+</style>
+<script src="../../js/kuris-ponte.js" data-jogo="linha"></script></head>
+<body>
+
+
+<div class="app">
+  <header>
+    <div class="logo panel">Kuris em <span>Linha</span></div>
+    <div class="stat panel"><small>Pontos</small><b id="sScore">0</b></div>
+    <div class="stat panel"><small>Nível</small><b id="sLevel">1</b></div>
+    <div class="stat panel"><small>Recorde</small><b id="sBest">0</b></div>
+    <button class="iconbtn panel" id="soundBtn" type="button" aria-label="Som">🔊</button><button class="iconbtn panel" id="pauseBtn" type="button">⏸ Pausa</button>
+  </header>
+  <main id="stage">
+    <div id="well"><canvas id="cv"></canvas></div>
+    <button id="raise" class="panel" type="button">▲ +1 linha<small>+25 pts</small></button>
+  </main>
+</div>
+<div id="banner" hidden></div>
+<div id="bubble" hidden></div><div id="combo" hidden>COMBO!</div><div class="overlay" id="pauseDlg" hidden><div class="dlg panel"><div class="cap">Aventura dos Kuris</div><h1>Jogo em <span>pausa</span></h1><p>As peças ficam à tua espera!</p><button class="btn" id="resumeBtn" type="button">▶ Continuar</button><button class="btn secondary" id="restartBtn" type="button">↻ Recomeçar</button></div></div>
+
+<div class="overlay" id="startDlg">
+  <div class="dlg panel">
+    <div class="cap">Os Kuris · juntar em linha</div>
+    <h1>Kuris em <span>Linha</span></h1>
+    <div class="pieces" id="pieces"></div>
+    <ul>
+      <li>Troca peças vizinhas (toca numa e depois na do lado, ou arrasta).</li>
+      <li>Junta 3 ou mais iguais em linha ou em coluna para as fazer desaparecer.</li>
+      <li>A pilha sobe sozinha. Se passar a <b style="color:#e23b3b">linha vermelha</b>, perdes.</li>
+      <li>O símbolo dos Gunis é raro: junta 3 e <b>todas as peças explodem!</b></li>
+    </ul>
+    <p class="tip">⭐ Faz combinações seguidas para multiplicar pontos. Usa «Subir» para ganhar 25 pontos extra!</p><button class="btn" id="playBtn" type="button">▶ Jogar</button>
+  </div>
+</div>
+
+<div class="overlay" id="endDlg" hidden>
+  <div class="dlg panel">
+    <div class="cap" id="endCap">Fim do jogo</div>
+    <h1>A pilha passou <span>a linha!</span></h1>
+    <div class="hero"><div class="pic"><img id="endImg" alt="Mauzi"></div><div class="say">Todos acabam por me obedecer. Ha ha ha!</div></div>
+    <div class="stats">
+      <div><strong id="eScore">0</strong><span>pontos</span></div>
+      <div><strong id="eLevel">1</strong><span>nível</span></div>
+      <div><strong id="eKabum">0</strong><span>explosões Guni</span></div>
+    </div>
+    <p id="endBest" style="font-size:13px"></p>
+    <button class="btn" id="againBtn" type="button">↻ Jogar outra vez</button>
+  </div>
+</div>
+
+<script src="jogo.js"></script>
+
+</body>
+</html>
